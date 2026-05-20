@@ -1,32 +1,36 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { test } from "../fixtures/page-object-fixture.js";
 
 test.describe("Buy Microsoft Shares", { tag: ["@critical-path"] }, () => {
-	test("Buy 1 stock - cash balance gets updated correctly", async ({
-		page,
+	let marketPrice: number;
+
+	test("Buy One Share - Cash Balance Gets Updated Correctly", async ({
+		stockPage,
 	}) => {
-		await page.goto("index.html");
+		await test.step("Navigate to Trade Page", async () => {
+			await stockPage.goto();
+		});
 
-		// select ticker
-		await page
-			.getByTestId("stock-list")
-			.getByRole("listitem")
-			.filter({ hasText: "MSFT" })
-			.click();
+		await test.step("Select MSFT Ticker", async () => {
+			await stockPage.selectTicker("MSFT");
+		});
 
-		// get latest price
-		const marketPrice = Number(
-			await page.getByTestId("stock-price").textContent(),
-		);
+		await test.step("Capture Market Price for Order", async () => {
+			marketPrice = await stockPage.retrieveCurrentMarketPrice();
+		});
 
-		// fill price and qty
-		await page.getByLabel("Limit Price").fill(marketPrice.toString());
-		await page.getByLabel("Quantity").fill("2");
+		await test.step("Set Limit Price to Current Market Price", async () => {
+			await stockPage.limitPriceInput().fill(marketPrice.toString());
+		});
 
-		// click buy
-		await page.getByRole("button", { name: "Buy", exact: true }).click();
+		await test.step("Submit Buy Order for Two Shares", async () => {
+			await stockPage.quantityInput().fill("2");
+			await stockPage.buyButton().click();
+		});
 
-		// get cash balance, check it
-		const cashBalance = Number(await page.getByTestId("cash").textContent());
-		expect(cashBalance).toBeCloseTo(10_000 - 2 * marketPrice, 2);
+		await test.step("Verify Cash Balance Updated Correctly After Purchase", async () => {
+			const cashBalance = Number(await stockPage.cashBalance().textContent());
+			expect(cashBalance).toBeCloseTo(10_000 - 2 * marketPrice, 2);
+		});
 	});
 });
