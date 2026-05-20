@@ -1,0 +1,26 @@
+{
+  "name": "playwright-biomejs-practices",
+  "version": "1.0.0",
+  "description": "Playwright boilerplate pre-configured with BiomeJS for AQA",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "lint": "biome check ./tests",
+    "lint:fix": "biome check --write ./tests",
+    "open:report": "playwright show-report",
+    "test:critical-path": "playwright test --grep @critical-path",
+    "test:regression-suite": "playwright test --grep @regression-suite",
+    "test:all": "playwright test"
+  },
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.15",
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.6.0",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
